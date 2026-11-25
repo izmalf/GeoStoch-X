@@ -1,0 +1,85 @@
+diff --git a/environment.yaml b/environment.yaml
+index a03cbbd..2d0ef17 100644
+--- a/environment.yaml
++++ b/environment.yaml
+@@ -1,19 +1,24 @@
+ name: prep
++
+ channels:
+   - conda-forge
+   - nodefaults
++
+ dependencies:
+-  - conda-forge::geopandas
+-  - conda-forge::rasterio
+-  - conda-forge::shapely
+-  - conda-forge::unidecode
+-  - conda-forge::pyyaml
+-  - conda-forge::pip
+-  - conda-forge::matplotlib
+-  - conda-forge::descartes
+-  - conda-forge::pandas
+-  - conda-forge::numpy<1.24
+-  - conda-forge::scipy
+-  - conda-forge::scikit-learn
+-  - conda-forge::geokit=1.4.0
+-  - conda-forge::gdal=3.4.*
+\ No newline at end of file
++  - python=3.11
++  - geopandas
++  - rasterio
++  - gdal
++  - pyproj
++  - proj
++  - shapely
++  - pandas
++  - numpy
++  - scipy
++  - scikit-learn
++  - pyyaml
++  - unidecode
++  - matplotlib
++  - descartes
++  - geokit
++  - pip
+diff --git a/prep_after_spider.py b/prep_after_spider.py
+index d42881d..af88e66 100644
+--- a/prep_after_spider.py
++++ b/prep_after_spider.py
+@@ -94,15 +94,9 @@ def assign_country(hexagons, world):
+         Modified hexagons.
+     """
+     hexagons.to_crs(world.crs, inplace=True)
+-    countries = world.drop(columns=[
+-                                    'pop_est', 
+-                                    'continent', 
+-                                    'iso_a3', 
+-                                    'gdp_md_est',
+-                                    ]
+-                            )
+-    countries = countries.rename(columns={'name':'country'})
+-    hexagons_with_country = gpd.sjoin(hexagons, countries, op='intersects') # changed from "within"
++    countries = world.copy()
++    countries = countries.rename(columns={'NAME':'country'})
++    hexagons_with_country = gpd.sjoin(hexagons, countries, predicate='intersects') # changed from "within"
+     
+     # Clean up slightly by removing index_right
+     hexagons_with_country = hexagons_with_country.drop('index_right', axis=1)
+@@ -126,7 +120,7 @@ def remove_extra_hexagons(output_hexagon_path, country_name_clean):
+     hexagons : geodataframe
+         Modified hexagons.
+     """
+-    with open(output_hexagon_path, 'r') as file:
++    with open(output_hexagon_path, 'r', encoding='utf-8') as file:
+         hexagons = json.load(file)
+ 
+     copied_list = hexagons["features"].copy()
+@@ -211,7 +205,7 @@ if __name__ == "__main__":
+         # Step 2 - assigning country name to the hexagons
+         print("Assigning country name to hexagons...")
+         # May need to switch to higher res
+-        world = gpd.read_file(gpd.datasets.get_path('naturalearth_lowres'))
++        world = gpd.read_file("data/ne_50m_admin_0_countries/ne_50m_admin_0_countries.shp")
+         
+         output_hexagon_path = f"inputs_geox/final_data/hex_final_{args.isocodes[iso_count]}.geojson"
+         iso_count+=1

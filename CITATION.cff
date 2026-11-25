@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "Please cite this work and the parent models listed in the README."
+title: "GeoStoch-X: Integrated Geospatial and Stochastic Optimisation of Renewable-Powered Hydrogen Export Hubs"
+authors:
+  - family-names: Farroukh
+    given-names: Izmal
+  - family-names: Ho
+    given-names: Zhongyi
+license: MIT
+repository-code: "https://github.com/izmalf/GeoStoch-X"

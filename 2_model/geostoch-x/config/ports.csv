@@ -1,0 +1,5 @@
+port_id,port_name,latitude,longitude,archetype,terminal_investment_musd
+PORT_MEJ,Mejillones_Angamos,-23.062,-70.417,naturally_sheltered_jetty,90
+PORT_QTR,Quintero_Oxiquim,-32.770,-71.490,naturally_sheltered_jetty,90
+PORT_ESC,Coronel_Escuadron_Oxiquim,-36.950,-73.170,naturally_sheltered_jetty,90
+PORT_PTA,Punta_Arenas,-53.163,-70.917,naturally_sheltered_jetty,90

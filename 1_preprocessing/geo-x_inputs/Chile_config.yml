@@ -1,0 +1,32 @@
+aoi: data/Chile.gpkg
+features:
+- decimals: 3
+  file: data/Chile_waterbodies.gpkg
+  fix:
+    factor: 0.001
+  name: waterbody_dist
+  operation: distance
+  type: vector
+- decimals: 3
+  file: data/Chile_waterways.gpkg
+  fix:
+    factor: 0.001
+  name: waterway_dist
+  operation: distance
+  type: vector
+- decimals: 3
+  file: data/Chile_roads.gpkg
+  fix:
+    factor: 0.001
+  name: road_dist
+  operation: distance
+  type: vector
+- decimals: 3
+  file: data/Chile_oceans.gpkg
+  fix:
+    factor: 0.001
+  name: ocean_dist
+  operation: distance
+  type: vector
+hex_res: 4
+raster_like: data/blank_proj.tif

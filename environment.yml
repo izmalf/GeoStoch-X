@@ -1,0 +1,23 @@
+# Model and post-processing. Preprocessing uses Geo-X's own environments (1_preprocessing/README.md).
+name: geostochx
+channels: [gurobi, conda-forge]
+dependencies:
+  - python=3.12
+  - pip
+  - rust            # PyStochOpt is compiled from source
+  - maturin
+  - gurobi=11.0.3   # needs a licence (free for academics)
+  - pyomo=6.7.3
+  - numpy=1.26
+  - pandas
+  - scipy
+  - scikit-learn
+  - matplotlib
+  - dill
+  - pyyaml
+  - h3-py
+  - geopandas
+  - plotly
+  - pytest
+  - pip:
+      - git+https://github.com/cja119/PyStochOpt.git@7988b5f

@@ -1,0 +1,73 @@
+year,seed,site,verdict,proof,paths_tried,worst_path_mw,seconds
+2022,1,84ce36dffffffff,infeasible,path 11,1,572.6511841026695,51
+2022,2,84ce325ffffffff,infeasible,path 18,1,603.6873743556234,44
+2022,2,84cfa8bffffffff,not proven,last path: optimal,3,916.0970221239963,82
+2022,2,84cfaddffffffff,infeasible,path 18,1,536.6560340814284,24
+2022,2,84cf8cbffffffff,infeasible,path 18,1,577.2564097107746,23
+2022,2,84cfa97ffffffff,infeasible,path 18,1,579.8210667411703,23
+2022,2,84ce36dffffffff,infeasible,path 18,1,462.01148110212233,24
+2022,2,84ce859ffffffff,infeasible,path 2,1,597.8641752418827,25
+2022,2,84cf891ffffffff,infeasible,path 18,1,467.53683175337954,26
+2022,2,84cf8d5ffffffff,infeasible,path 18,1,545.0872143808406,29
+2022,2,84cfa87ffffffff,infeasible,path 18,1,510.73175219242876,25
+2022,2,84cea15ffffffff,not proven,last path: optimal,3,642.6026609279799,60
+2022,2,84cf895ffffffff,infeasible,path 18,1,559.8552043342447,18
+2022,2,84cf8bbffffffff,infeasible,path 18,1,542.1167421817996,16
+2022,2,84cf899ffffffff,infeasible,path 18,1,440.4442773688286,17
+2022,2,84cea51ffffffff,infeasible,path 2,1,616.2735099143024,24
+2022,2,84cf8b3ffffffff,infeasible,path 18,1,534.7185440323422,44
+2022,2,84cea59ffffffff,infeasible,path 2,1,459.0658302065317,44
+2022,3,84b3015ffffffff,not proven,last path: optimal,3,2060.3880779122474,128
+2022,3,84b2233ffffffff,not proven,last path: optimal,3,2863.300923418211,124
+2022,3,84b30a5ffffffff,not proven,last path: optimal,3,1962.9183062166742,153
+2022,3,84b30e9ffffffff,not proven,last path: optimal,3,2250.333448362831,163
+2022,3,84ce10dffffffff,not proven,last path: optimal,3,956.8357540068635,167
+2022,3,84cf141ffffffff,not proven,last path: unknown,3,1423.6895448879131,245
+2022,3,84b2003ffffffff,not proven,last path: optimal,3,1787.605857213123,122
+2022,3,84b2199ffffffff,not proven,last path: optimal,3,1406.1147973276377,140
+2022,3,84df6a9ffffffff,not proven,last path: unknown,3,2147.134627080617,218
+2022,3,84ce8a5ffffffff,not proven,last path: optimal,3,1948.0080058268204,110
+2022,3,84cf147ffffffff,not proven,last path: optimal,3,1668.196210849128,69
+2022,3,84ce99bffffffff,not proven,last path: optimal,3,1965.9011970148601,69
+2022,3,84cea85ffffffff,not proven,last path: optimal,3,1746.1433152922973,108
+2022,3,84ceac1ffffffff,not proven,last path: optimal,3,1848.4479846743634,111
+2022,3,84b2c07ffffffff,not proven,last path: optimal,3,1236.260886991062,156
+2022,3,84ce8abffffffff,not proven,last path: optimal,3,1529.4626761539716,169
+2022,3,84b2db5ffffffff,not proven,last path: optimal,3,1639.4118764793675,152
+2022,3,84cfadbffffffff,infeasible,path 15,1,602.4001629759847,49
+2022,3,84cfad1ffffffff,infeasible,path 15,1,535.7806009715015,49
+2022,3,84cf8ddffffffff,infeasible,path 5,1,581.8405996070651,42
+2022,3,84cfab7ffffffff,infeasible,path 0,1,595.380834081597,40
+2022,3,84cfaddffffffff,infeasible,path 9,1,459.69607260212285,40
+2022,3,84cf8cbffffffff,infeasible,path 0,1,527.3703683742045,40
+2022,3,84cfa97ffffffff,infeasible,path 15,1,559.5518972758111,44
+2022,3,84df6e5ffffffff,infeasible,path 9,1,609.9854727595807,45
+2022,3,84ce36dffffffff,infeasible,path 15,1,458.8008940875901,44
+2022,3,84cf12bffffffff,infeasible,path 9,1,584.5545801645507,42
+2022,3,84ce859ffffffff,infeasible,path 17,1,595.3289471467453,42
+2022,3,84cea0bffffffff,infeasible,path 3,1,611.5318189006641,49
+2022,3,84cf891ffffffff,infeasible,path 17,1,492.46980498987847,52
+2022,3,84cf8d5ffffffff,infeasible,path 0,1,514.1371028426151,32
+2022,3,84cfa87ffffffff,infeasible,path 1,1,461.90333204518015,14
+2022,3,84cfab3ffffffff,infeasible,path 0,1,592.6897169335177,12
+2022,3,84cf895ffffffff,infeasible,path 17,1,531.0220730346019,11
+2022,3,84cf8bbffffffff,infeasible,path 17,1,514.3984538647319,12
+2022,3,84cf899ffffffff,infeasible,path 17,1,444.01255923523695,12
+2022,3,84cea51ffffffff,infeasible,path 17,1,597.7815067080762,11
+2022,3,84cf8b3ffffffff,infeasible,path 17,1,513.187684799149,11
+2022,3,84cea59ffffffff,infeasible,path 17,1,452.47361507596884,11
+2023,101,84cf8ddffffffff,infeasible,path 5,1,629.2179414097728,12
+2023,101,84cfaddffffffff,infeasible,path 5,1,549.468609707051,12
+2023,101,84cf8cbffffffff,infeasible,path 5,1,576.4747812254816,11
+2023,101,84ce36dffffffff,infeasible,path 5,1,534.0630416850576,11
+2023,101,84ce859ffffffff,infeasible,path 5,1,563.9996921370926,11
+2023,101,84cea0bffffffff,infeasible,path 5,1,585.6724309386643,12
+2023,101,84cf891ffffffff,infeasible,path 5,1,592.5039148506734,11
+2023,101,84cf8d5ffffffff,infeasible,path 5,1,543.7833139803791,12
+2023,101,84cfa87ffffffff,infeasible,path 5,1,475.8872600008044,12
+2023,101,84cea1dffffffff,infeasible,path 5,1,618.1480834748451,11
+2023,101,84cea15ffffffff,infeasible,path 5,1,603.5183651470444,12
+2023,101,84cf899ffffffff,infeasible,path 5,1,548.4909426395961,11
+2023,101,84cea51ffffffff,infeasible,path 5,1,608.2128490380125,11
+2023,101,84cf8b3ffffffff,infeasible,path 5,1,604.0934235799766,11
+2023,101,84cea59ffffffff,infeasible,path 5,1,489.77742124987435,11

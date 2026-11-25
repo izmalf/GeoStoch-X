@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "h2_plan"
+version = "0.1"
+description = "StochasticModel (Cameron Aldren), modified for GeoStoch-X; see 2_model/geostoch-x/docs/model_changes.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+
+[tool.setuptools.packages.find]
+where = ["2_model/src"]
+
+[tool.setuptools.package-data]
+"h2_plan" = ["**/*.json", "**/*.yml"]

@@ -1,0 +1,178 @@
+diff --git a/Snakefile b/Snakefile
+index 323f84d..d203789 100644
+--- a/Snakefile
++++ b/Snakefile
+@@ -3,8 +3,8 @@ configfile: 'config.yaml'
+ wildcard_constraints:
+     # ISO alpha-2 country code
+     country = '[A-Z]{2}',
+-    # ERA5 weather year (1940-2023)
+-    weather_year = '(19[4-9]\d|20[0-1]\d|202[0-3])',
++    # Four-digit year; actual data availability checked by CDS
++    weather_year = '[0-9]{4}',
+ 
+ def get_transport_inputs(wildcards):
+     input_dict = {'hexagons': f'data/{wildcards.country}/hex_final_{wildcards.country}.geojson', 
+diff --git a/config.yaml b/config.yaml
+index bca76fc..8a54b1b 100644
+--- a/config.yaml
++++ b/config.yaml
+@@ -1,9 +1,9 @@
+ # Wildcards:
+ scenario:
+-  country: ['NA']
++  country: ['CL']
+   weather_year: [2023]
+   # Can be 'hydrogen' or 'ammonia' or 'copper'
+-  plant_type: 'ammonia'
++  plant_type: 'hydrogen'
+ 
+ # Weather data:
+ # Change to a number that would be added to weather_year above and used as
+@@ -17,7 +17,7 @@ freq: '1H'
+ # Modify generators_dict to hold the generators you would like to use. Can
+ # be 'solar', 'wind', 'hydro', 'geothermal', and 'nuclear'
+ # Make sure it is in the same style as below
+-generators_dict: {'solar' : [], 'wind' : [], 'hydro' : [], 'geothermal' : [], 'nuclear' : [],}
++generators_dict: {'solar' : [], 'wind' : [],}
+ panel: 'CSi'
+ turbine: 'NREL_ReferenceTurbine_2020ATB_4MW'
+ gen_capacity:
+diff --git a/environment.yaml b/environment.yaml
+index f28125e..6664669 100644
+--- a/environment.yaml
++++ b/environment.yaml
+@@ -15,8 +15,11 @@ dependencies:
+   - openpyxl
+   - pandas=2.1.4
+   - pip
++  - proj
++  - proj-data
++  - pyproj=3.6.1
+   - pypsa=0.26.0
+-  - python
+-  - shapely=1.8.4
++  - python=3.10
++  - shapely=2.0.6
+   - snakemake
+   - xarray 
+diff --git a/parameters/basic_h2_plant/generators.csv b/parameters/basic_h2_plant/generators.csv
+index 14f4ca1..8a39281 100644
+--- a/parameters/basic_h2_plant/generators.csv
++++ b/parameters/basic_h2_plant/generators.csv
+@@ -1,6 +1,3 @@
+ name,bus,control,p_nom_extendable,p_nom,capital_cost,marginal_cost
+ Wind,Power,Slack,TRUE,0,1.58E+06,0
+ Solar,Power,PQ,TRUE,0,1.47E+06,0
+-Hydro,Power,Slack,TRUE,0,2327920,0
+-Geothermal,Power,Slack,TRUE,0,2.00E+07,0
+-Nuclear,Power,Slack,TRUE,0,5.00E+09,0
+\ No newline at end of file
+diff --git a/src/main/costs_by_component.py b/src/main/costs_by_component.py
+index 6ba15ef..d75adbb 100644
+--- a/src/main/costs_by_component.py
++++ b/src/main/costs_by_component.py
+@@ -215,4 +215,4 @@ if __name__ == "__main__":
+             
+     print("\nCalculations complete.\n")
+     hexagons.to_file(snakemake.output[0], driver='GeoJSON', encoding='utf-8')
+-    hexagons.to_csv(snakemake.output[1], encoding='latin-1')
++    hexagons.to_csv(snakemake.output[1], encoding='utf-8')
+diff --git a/src/main/plant_optimization.py b/src/main/plant_optimization.py
+index 0a9c371..3e7444f 100644
+--- a/src/main/plant_optimization.py
++++ b/src/main/plant_optimization.py
+@@ -640,6 +640,12 @@ if __name__ == "__main__":
+         annual_demand_quantity = float(demand_params.loc[demand_center,'Annual demand [kg/a]'])
+         total_demand = annual_demand_quantity*years
+ 
++        solve_status = np.full(
++            len_hexagons,
++            "not_solved",
++            dtype=object,
++        )
++
+         # Loop through all hexagons
+         for i in range(len_hexagons):
+             print(f"\nCurrently optimising {i+1} of {len_hexagons} hexagons")
+@@ -883,14 +889,62 @@ if __name__ == "__main__":
+                 network_class.update_generators(country_series)
+ 
+                 if plant_type == "hydrogen":
+-                    # Solve hydrogen offgrid
+-                    network_class.n.lopf(solver_name=solver,
+-                        solver_options = {'LogToConsole':0, 'OutputFlag':0},
++                    status, termination_condition = network_class.n.lopf(
++                        solver_name=solver,
++                        solver_options={
++                            "LogToConsole": 0,
++                            "OutputFlag": 0,
++                        },
+                         pyomo=False,
++                    )
++
++                    status_text = str(status).lower()
++                    condition_text = str(termination_condition).lower()
++
++                    solve_status[i] = (
++                        f"{status_text}:{condition_text}"
++                    )
++
++                    if condition_text == "infeasible":
++                        logging.warning(
++                            "Hexagon %s of %s is infeasible. "
++                            "Recording NaN and continuing.",
++                            i + 1,
++                            len_hexagons,
+                         )
+-                    
+-                    h2_storages[i] = network_class.n.stores.e_nom_opt['Compressed H2 Store']
+-                    battery_capacities[i] = network_class.n.storage_units.p_nom_opt['Battery']
++
++                        lcs[i] = np.nan
++                        electrolyzer_capacities[i] = np.nan
++                        electrolyzer_annual_costs[i] = np.nan
++                        battery_capacities[i] = np.nan
++                        h2_storages[i] = np.nan
++
++                        for gen in generators:
++                            generators_capacities[gen].append(np.nan)
++
++                        continue
++
++                    if not (
++                            status_text == "ok"
++                            and condition_text == "optimal"
++                    ):
++                        raise RuntimeError(
++                            f"Hexagon {i + 1}: unexpected solve result "
++                            f"{status!r}, {termination_condition!r}. "
++                            "Investigate before extracting results."
++                        )
++
++                    # Keep the existing successful-solve extraction below:
++                    h2_storages[i] = (
++                        network_class.n.stores.e_nom_opt[
++                            "Compressed H2 Store"
++                        ]
++                    )
++                    battery_capacities[i] = (
++                        network_class.n.storage_units.p_nom_opt[
++                            "Battery"
++                        ]
++                    )
+                 elif plant_type == "ammonia":
+                     # Solve ammonia offgrid
+                     network_class.n.lopf(solver_name=solver,
+@@ -963,6 +1017,11 @@ if __name__ == "__main__":
+             hexagons[f'{demand_center} battery capacity'] = battery_capacities
+             hexagons[f'{demand_center} H2 storage capacity'] = h2_storages
+             hexagons[f'{demand_center} production cost'] = lcs
++
++            # Record the solver outcome for each hydrogen hexagon.
++            if plant_type == "hydrogen":
++                hexagons[f'{demand_center} solve status'] = solve_status
++
+             if plant_type == "ammonia":        
+                 hexagons[f'{demand_center} NH3 storage capacity'] = nh3_storages
+                 hexagons[f'{demand_center} HB capacity'] = hb_capacities

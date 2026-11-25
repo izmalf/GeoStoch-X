@@ -1,0 +1,205 @@
+# GeoStoch-X configuration. Every number the model uses is read from this file.
+#
+# Cost basis (one rule, applied everywhere):
+#   * currency EUR, cost year 2023, one discount rate and lifetime for the plant
+#   * assets that exist in Geo-X (wind, solar, electrolyser, H2 storage, grid line,
+#     water) use the Geo-X Chile CAPEX unchanged. Geo-X annualises CAPEX only and
+#     has no fixed O&M, so fixed O&M comes from the sources named at each entry
+#   * assets that exist only in StochasticModel (compressor, fuel cell, NH3
+#     storage) use its default CAPEX, fixed OPEX and lifetimes, converted from USD
+#   * NH3 synthesis and the export terminal use the IEA Global Hydrogen Review
+#     2025 assumptions annex, converted from USD
+#
+# model_version is written into every report. `run` re-solves reports from
+# another version, and `map` only collects the current one, so results from
+# different cost bases are never mixed.
+model_version: 5
+
+paths:                      # relative paths are resolved from the geostoch-x folder
+  sites_csv: data/geox_sites.csv
+  ports_csv: config/ports.csv
+  weather_dir: inputs/weather
+  results_dir: results
+
+weather:                          # ERA5 via atlite, the Geo-X method (rule get_weather_data)
+  base_year: 2023                 # profiles in inputs/weather/, results without a year tag
+  year: null                      # another year (--weather-year): inputs/weather/<year>/,
+                                  # results tagged _wy<year>; 29 February is dropped
+  cutout: ../../Geo-X/cutouts/CL_{year}.nc     # relative to the geostoch-x folder
+  hexagons: ../../Geo-X/data/CL/hex_final_CL.geojson
+
+financial:
+  discount_rate: 0.06             # Geo-X "Plant interest rate"
+  plant_lifetime_years: 20        # Geo-X "Plant lifetime"
+  infrastructure_discount_rate: 0.06
+  infrastructure_lifetime_years: 50
+  usd_per_eur_2023: 1.081269
+
+tree:                             # StochasticModel scenario tree
+  n_stages: 3                     # branching points after the first stage
+  n_stochastics: 3                # branches per stage (1 = deterministic)
+  stage_duration_h: 336
+  random_seed: 42                 # used only with sampling: random
+  sampling: random                # representative: Ward's-method weeks (geostochx/weeks.py);
+                                  # random: PyStochOpt draws each week at random (seeded)
+  include_worst_week: true        # keep the week with the lowest 72 h output as a branch
+  week_representative: mean       # mean (default): each branch is the week closest to
+                                  # its cluster's mean wind and solar, and the root week
+                                  # is chosen so the tree's mean wind and solar match the
+                                  # year's. medoid: most typical week of each cluster
+                                  # (the tree's mean output can be off by up to 9%)
+
+wind:                             # Geo-X basic_h2_plant/generators.csv
+  turbine_rating_mw: 4.0
+  capex_eur_per_mw: 1580000.0
+  fixed_om_eur_per_mw_year: 39768.0   # NREL Cost of Wind Energy Review: 43 USD/kW-yr
+                                      # for the reference land-based plant (2.5 % of CAPEX)
+  variable_om_eur_per_mwh: 0.0        # 0 = all O&M fixed (NREL). Danish Energy Agency, Technology
+                                      # Data for Generation of Electricity and District Heating
+                                      # (v0017), onshore wind, 2023 prices: fixed 19,676 EUR/MW/yr
+                                      # plus variable 2.5 EUR/MWh (sensitivity: set both)
+
+solar:
+  capex_eur_per_mw: 1470000.0
+  fixed_om_eur_per_mw_year: 9500.0    # Danish Energy Agency technology data, utility-scale
+                                      # PV, 2023 prices (0.6 % of the Geo-X CAPEX)
+
+electrolyser:                     # Geo-X basic_h2_plant/links.csv + stack meta row
+  max_mw: null                    # null: no fixed cap; the bound is what the site can
+                                  # deliver to the port, min(wind_max + solar_max,
+                                  # line circuits) x (1 - line loss). A number (e.g. the
+                                  # former Geo-X 3000) caps every site at that size.
+  capex_eur_per_mw: 1250000.0
+  fixed_om_eur_per_mw_year: 37500.0   # 3 % of CAPEX a year: IEA Global Hydrogen Review
+                                      # 2025 annex, water electrolysis "Annual OPEX"
+  efficiency_hhv: 0.59
+  h2_hhv_kwh_per_kg: 39.4
+  stack_replacement_fraction: 0.20
+  stack_lifetime_hours: 80000.0   # counted as full-load-equivalent hours
+
+h2_storage:                       # Geo-X basic_h2_plant/stores.csv
+  capex_eur_per_mwh: 21700.0
+  fixed_om_eur_per_mwh_year: 868.0    # 4 % of CAPEX: StochasticModel default.json ratio
+                                      # (hydrogen_storage OPEX 0.02 / CAPEX 0.5)
+  reset_every_h: null             # analysis switch for deterministic runs: the buffer
+                                  # returns to its start level every this many hours
+                                  # (168 with --full-year: no storage across weeks)
+
+compressor:                       # StochasticModel default.json, per t-H2/h of throughput
+  # Sized by the peak hydrogen flow through it (every tonne from the
+  # electrolysers is compressed), not by its electricity demand: the native
+  # cost divided compressor power (GJ/h) by the H2 LHV, which is not a flow
+  # and understated the size about 13-fold.
+  capex_musd_per_tph: 9.8
+  fixed_om_musd_per_tph_year: 0.196
+  lifetime_years: 15              # StochasticModel replacement frequency
+
+fuel_cell:                        # StochasticModel default.json, per GJ/h -> per MW (x 3.6)
+  # Burns hydrogen from the buffer to power the NH3 trains when wind and solar
+  # are low. Its efficiency is the StochasticModel value (0.6, LHV).
+  enabled: true
+  capex_musd_per_mw: 0.8388       # 0.233 MUSD per GJ/h
+  fixed_om_musd_per_mw_year: 0.033588   # 0.00933 MUSD per GJ/h per year
+  lifetime_years: 10              # StochasticModel replacement frequency
+
+nh3_synthesis:                    # per t-NH3/h of train size
+  max_trains: 5
+  allow_shutdown: false           # false: every installed train runs in every hour
+                                  # (at 40-100 % load); true: trains may stop and restart
+  min_down_time_h: 48             # used only when allow_shutdown is true. ASSUMPTION,
+                                  # no hour value found in a source: a stopped train
+                                  # stays off this long (0 = no rule)
+  # IEA Global Hydrogen Review 2025 annex, Haber-Bosch using hydrogen from
+  # electrolysis, CAPEX including the air separation unit: 560-980 USD per
+  # t-NH3/yr; midpoint 770 x 8760 h = 6.745 MUSD per t-NH3/h. OPEX 2.9 %.
+  # (StochasticModel default.json: 21.82 MUSD per t/h, i.e. 2490 USD per t/yr,
+  # 2.5-4.4 times the IEA range.)
+  capex_musd_per_tph: 6.745
+  fixed_om_musd_per_tph_year: 0.1956
+  variable_om_eur_per_t: 0.0      # 0 = off. Danish Energy Agency, Technology Data for Renewable
+                                  # Fuels (v0012), ch. 103 Green ammonia: 0.10 EUR/t NH3 (range
+                                  # 0.05-0.20, 2015 EUR), catalyst replacement and consumables
+
+nh3_storage:                      # StochasticModel default.json (per kt usable)
+  capex_musd_per_kt: 1.3
+  fixed_om_musd_per_kt_year: 0.052
+  max_tank_t: 200000.0
+  min_level_fraction: 0.0         # Aldren et al. 2025 Eq 28 (paper: 0.2); 0 = off
+  min_capacity_days: 0.0          # Aldren et al. 2025 Eq 29 (paper: 3 days of max output); 0 = off
+
+ship_loading:
+  call_interval_h: 168            # one ship call per interval
+  call_start_h: 144               # hour within the interval when loading starts
+  loading_hours: 24
+  # One berth loads one ship per call. The IEA terminal investment is for one
+  # berth for a ~60 000 DWT ammonia tanker; its cargo is taken as 50 000 t
+  # (ASSUMPTION: ~85 % of deadweight; 40-60 kt is typical of large ammonia
+  # carriers). A berth therefore loads at most cargo_t / loading_hours
+  # (~2 100 t/h). A hub that ships more than one cargo per call builds more
+  # berths, each costing the port's terminal investment.
+  cargo_t: 50000.0
+  max_berths: 1                   # fixed at 1: every solved site
+                                  # chose 1 berth (max 36 kt per call); one berth caps a weekly call at cargo_t
+  loading_faster_than_production: true   # berth loading rate >= peak NH3 production
+  loss_fraction: 0.005
+  handling_cost_usd_per_t: 0.0    # per tonne loaded; 0 = off. Sensitivity value 1.68 USD/t: handling charge
+                                  # for loading/unloading ammonia from a transport mode (Nayak-Luke et al. 2021,
+                                  # ch. 8, citing UNIDO Fertilizer Manual 2010). No per-call port charge (unsourced)
+
+port_terminal:                    # annualises terminal_investment_musd in ports.csv
+  # Investment per port: IEA Global Hydrogen Review 2025, assumptions annex,
+  # "Indicative investment for ammonia export terminal infrastructure by
+  # illustrative port archetype" (one ~60 000 DWT tanker berth, +/-50 %).
+  # It is a fixed annual cost of the hub, written off over the plant lifetime.
+  fixed_om_fraction_per_year: 0.03   # ASSUMPTION: the IEA annex gives no O&M for the
+                                     # berth; 3 % matches the electrolyser OPEX share
+  investment_factor: 1.0             # sensitivity: scales every port's investment
+                                     # (the IEA estimate is +/-50 %)
+  # Port choice: each site uses the port with the lowest annual cost of terminal
+  # plus one line circuit plus line losses (valued at line_loss_value_eur_per_mwh).
+  # With equal terminal costs this is the nearest port.
+  line_loss_value_eur_per_mwh: 30.0  # ASSUMPTION, for port choice only: roughly the
+                                     # cost of wind or solar power at the hexagon
+
+transmission:                     # line from the hexagon to the port
+  route_factor: 1.25
+  loss_fraction_per_1000km: 0.05
+  max_loss_fraction: 0.20
+  circuit_capacity_mw: 4000.0     # one line (Geo-X: cost per km, no MW term) carries
+                                  # up to this; larger plants build parallel circuits
+  max_circuits: 4
+  capex_eur_per_km: 1100000.0     # Geo-X technology_parameters "Grid" CAPEX, per circuit
+  fixed_om_eur_per_km_year: 30.0  # Geo-X technology_parameters "Grid" OPEX, per circuit
+  capex_eur_per_circuit: 0.0      # sensitivity: fixed cost per circuit (substations or
+                                  # HVDC converters), not in Geo-X
+
+water:
+  # Geo-X "Lowest water cost" for Chile. It is the same in every hexagon and
+  # the electrolyser sits at the port, so one value is used for all sites.
+  # (Geo-X ocean-water/desalination value at the coast: 0.0346416)
+  cost_eur_per_kg_h2: 0.0271572
+
+dinkelbach:
+  lambda_initial_eur_per_kg: 10.0
+  tolerance_eur_per_kg: 0.001
+  max_iterations: 30
+  max_seconds_per_site: 14400     # total solve time for one site; when it runs out the
+                                  # best design found so far is reported
+
+solver:
+  name: gurobi
+  options:
+    MIPGap: 0.001
+    MIPGapAbs: 0.05           # objective is in million EUR/year and is ~0 at the
+                              # Dinkelbach optimum, so an absolute gap is needed
+    FeasibilityTol: 1.0e-7
+    OptimalityTol: 1.0e-7
+    TimeLimit: 1800           # seconds per Dinkelbach sub-problem; when it is hit the
+                              # best solution found is used and the site report says
+                              # proven_optimal: false
+  tee: false
+
+selection:                        # shortlist used when all hexagons take too long
+  top_geox_rank: 10
+  strong_solar: 10
+  strong_wind: 10
