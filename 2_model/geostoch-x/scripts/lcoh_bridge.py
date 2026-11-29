@@ -13,6 +13,7 @@ import yaml
 C = yaml.safe_load(open(ROOT / "config/geostoch_x.yaml", encoding="utf-8"))
 USD = C["financial"]["usd_per_eur_2023"]
 SEEDS = [1, 101, 201]
+YEARS = ["", "_wy2022", "_wy2021"]  # 2023, 2022, 2021 weather
 SITES = ["84cf157", "84df613", "84cf149", "84df6b1"]
 
 
@@ -47,8 +48,8 @@ def parts(d, r=0.06, wind=1580e3, ely=1250e3, no_om=False, n=20):
 out = []
 for s in SITES:
     ds = []
-    for seed in SEEDS:
-        f = ROOT / f"results/sites/GX_{s}ffffffff_STOCH3x3_rnd2w_seed{seed}/report.json"
+    for wy, seed in [(w, x) for w in YEARS for x in SEEDS]:
+        f = ROOT / f"results/sites/GX_{s}ffffffff_STOCH3x3{wy}_rnd2w_seed{seed}/report.json"
         d = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
         if d.get("status") == "solved":
             ds.append(d)

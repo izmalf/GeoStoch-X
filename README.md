@@ -4,7 +4,8 @@ Where in Chile is green ammonia cheapest to load onto a ship? GeoStoch-X takes c
 [Geo-X](https://github.com/ClimateCompatibleGrowth/Geo-X) and solves an hourly model of an ammonia export hub at each
 one, built on the multistage stochastic model [StochasticModel](https://github.com/cja119/stochasticmodel).
 
-> Draft: results are from 2023 weather, seeds 1, 101 and 201. 2021 and 2022 will be added.
+Results: 439 hexagons, each solved on nine weather samples (seeds 1, 101 and 201 of each of 2021, 2022 and 2023);
+405 sites have a solution in all nine and are ranked by their mean levelised cost of hydrogen (LCOH).
 
 ## Steps
 
@@ -34,21 +35,24 @@ cd 2_model/geostoch-x
 python scripts/run_bundle.py
 python scripts/lcoh_bridge.py
 python scripts/lcoh_aldren_costs.py
-python scripts/final_results.py --runs 2023:1,101,201
-python scripts/final_ridge_flowsheet.py --runs 2023:1,2,3,101,201 2022:1,2,3
+python scripts/final_results.py --runs 2021:1,101,201 2022:1,101,201 2023:1,101,201
+python scripts/final_ridge_flowsheet.py --runs 2021:1,101,201 2022:1,101,201 2023:1,101,201
+python scripts/fig_tree.py
 ```
 
 Output: `2_model/geostoch-x/results/summary/final`. The versions used in the report are in `results/final`.
 
 | In the report | File |
 |---|---|
-| Figure 1, flowsheet | `fig_flowsheet.png` |
-| Figure 2, map | `fig_map.png`, `sites.csv` |
-| Figure 3, cost components | `fig_costs.png` |
-| Figure 4, spread over samples | `fig_ridge.png` |
-| Figure 5, against Geo-X | `fig_geox.png` |
-| Figure 6, repricing | `fig_bridge.png`, `lcoh_bridge.csv`, `lcoh_aldren_costs.csv` |
-| Ten cheapest sites, numbers in the text | `top10.csv`, `numbers.json` |
+| Figure 1, concept (drawn by hand, no script) | `fig_concept.png` |
+| Figure 2, flowsheet | `fig_flowsheet.png` |
+| Figure 3, weather tree | `fig_tree.png` |
+| Figure 4, map | `fig_map.png`, `sites.csv` |
+| Figure 5, cost components | `fig_costs.png` |
+| Figure 6, spread over samples | `fig_ridge.png` |
+| Figure 7, against Geo-X | `fig_geox.png` |
+| Figure 8, repricing | `fig_bridge.png`, `lcoh_bridge.csv`, `lcoh_aldren_costs.csv` |
+| Table 6, ten cheapest sites; numbers in the text | `top10.csv`, `numbers.json` |
 | Sites that cannot run | `infeasible_proof_2w.csv` |
 | Train size | `train_size_test.csv` |
 

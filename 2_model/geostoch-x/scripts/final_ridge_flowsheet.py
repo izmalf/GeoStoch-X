@@ -14,7 +14,8 @@ import pandas as pd
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from matplotlib.patches import FancyBboxPatch
+from matplotlib.patches import FancyBboxPatch, FancyArrowPatch, Rectangle
+from matplotlib.path import Path as MPath
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "results/summary/final"
 ap = argparse.ArgumentParser(); ap.add_argument("--runs", nargs="+", required=True); a = ap.parse_args()
@@ -63,32 +64,55 @@ fig.savefig(OUT / "fig_ridge.png", dpi=250, bbox_inches="tight"); plt.close(fig)
 fig, ax = plt.subplots(figsize=(7.2, 2.75)); ax.set_xlim(0, 14.4); ax.set_ylim(0, 5.5); ax.axis("off")
 
 
+PAD = .03  # FancyBboxPatch pad: a box's drawn edge is this far outside w x h
+LW = 1.3   # one line width for every link
+
+
 def box(X, Y, text, w=1.75, h=.8, fc="white"):
     ax.add_patch(FancyBboxPatch((X - w / 2, Y - h / 2), w, h, boxstyle="round,pad=0.03,rounding_size=.08", fc=fc, ec=INK, lw=.8, zorder=3))
     ax.text(X, Y, text, ha="center", va="center", fontsize=7.5, color=INK, zorder=4)
+    return dict(l=X - w / 2 - PAD, r=X + w / 2 + PAD, t=Y + h / 2 + PAD, b=Y - h / 2 - PAD, x=X, y=Y)
 
 
-def arrow(p, q, c, ls="-"):
-    ax.annotate("", xy=q, xytext=p, arrowprops=dict(arrowstyle="-|>", color=c, lw=1.3, ls=ls, shrinkA=0, shrinkB=0, mutation_scale=8), zorder=2)
+def link(pts, c, head=True):
+    """One polyline from pts[0] to pts[-1]; same width, square joins and, if head, the same
+    arrowhead with its tip exactly on the last point (a box edge)."""
+    path = MPath(pts, [MPath.MOVETO] + [MPath.LINETO] * (len(pts) - 1))
+    ax.add_patch(FancyArrowPatch(path=path, arrowstyle="-|>,head_length=4,head_width=2.2" if head else "-",
+                                 color=c, lw=LW, shrinkA=0, shrinkB=0, mutation_scale=1,
+                                 joinstyle="miter", capstyle="butt", zorder=2))
 
 
 E, H, A = "#c98500", "#2a78d6", "#1baf7a"
 for X, w, t in ((.1, 2.35, "Hexagon (site)"), (4.35, 9.95, "Port")):
     ax.add_patch(FancyBboxPatch((X, .25), w, 4.75, boxstyle="round,pad=0.02,rounding_size=.1", fc="#f6f5f1", ec="#c9c8c2", lw=.8, zorder=0))
     ax.text(X + .12, 5.08, t, fontsize=8.5, fontweight="bold", color=INK)
-box(1.25, 3.6, "Wind farm"); box(1.25, 1.7, "Solar farm")
-ax.plot([2.14, 2.45, 2.45, 2.14], [3.6, 3.6, 1.7, 1.7], color=E, lw=1.3)
-arrow((2.45, 2.65), (4.75, 2.65), E); ax.text(3.4, 2.82, "line, losses", ha="center", fontsize=7.5, color=INK)
-ax.plot([4.75, 4.75], [.8, 4.45], color=E, lw=3); ax.text(4.75, .4, "power\nbalance", ha="center", va="center", fontsize=7, color=INK)
-arrow((4.75, 3.2), (5.25, 3.2), E); box(6.15, 3.2, "Electrolyser"); arrow((7.05, 3.2), (7.4, 3.2), H)
-box(8.2, 3.2, "Compressor", w=1.55); arrow((9.0, 3.2), (9.55, 3.2), H); box(10.6, 3.2, "NH$_3$ trains\n(always on)", w=2.0)
-arrow((8.2, 2.78), (8.2, 2.05), H); box(8.2, 1.6, "H$_2$ buffer", w=1.55)
-ax.plot([9.0, 10.6], [1.6, 1.6], color=H, lw=1.3); arrow((10.6, 1.6), (10.6, 2.75), H)
-arrow((7.4, 1.6), (7.07, 1.6), H); box(6.15, 1.6, "Fuel cell"); arrow((5.25, 1.6), (4.8, 1.6), E)
-ax.plot([4.75, 10.6], [4.45, 4.45], color=E, lw=1.3); arrow((10.6, 4.45), (10.6, 3.65), E); arrow((8.2, 4.45), (8.2, 3.65), E)
-arrow((11.62, 3.2), (12.15, 3.2), A); box(13.0, 3.2, "NH$_3$ tank", w=1.6); arrow((13.0, 2.78), (13.0, 1.95), A); box(13.0, 1.5, "Berth, weekly\nship call", w=1.9)
-arrow((13.0, 1.08), (13.0, .05), A)
+wind = box(1.25, 3.6, "Wind farm"); solar = box(1.25, 1.7, "Solar farm")
+ely = box(6.15, 3.2, "Electrolyser"); comp = box(8.2, 3.2, "Compressor", w=1.55)
+nh3 = box(10.6, 3.2, "NH$_3$ trains\n(always on)", w=2.0); buf = box(8.2, 1.6, "H$_2$ buffer", w=1.55)
+fc = box(6.15, 1.6, "Fuel cell"); tank = box(13.0, 3.2, "NH$_3$ tank", w=1.6)
+berth = box(13.0, 1.5, "Berth, weekly\nship call", w=1.9)
+# power balance: a node (busbar) drawn as a narrow bar, not as a thick line
+BL, BR, BB, BT = 4.69, 4.81, .8, 4.45
+ax.add_patch(Rectangle((BL, BB), BR - BL, BT - BB + .06, fc=E, ec="none", zorder=2.5))
+ax.text((BL + BR) / 2, .4, "power\nbalance", ha="center", va="center", fontsize=7, color=INK)
+J = 2.45  # x where wind and solar join
+link([(wind["r"], wind["y"]), (J, wind["y"]), (J, 2.65), (BL, 2.65)], E)
+link([(solar["r"], solar["y"]), (J, solar["y"]), (J, 2.65)], E, head=False)
+ax.text(3.57, 2.82, "line, losses", ha="center", fontsize=7.5, color=INK)
+link([(BR, ely["y"]), (ely["l"], ely["y"])], E)
+link([(BR, BT), (nh3["x"], BT), (nh3["x"], nh3["t"])], E)
+link([(comp["x"], BT), (comp["x"], comp["t"])], E)
+link([(fc["l"], fc["y"]), (BR, fc["y"])], E)
+link([(ely["r"], ely["y"]), (comp["l"], comp["y"])], H)
+link([(comp["r"], comp["y"]), (nh3["l"], nh3["y"])], H)
+link([(comp["x"], comp["b"]), (buf["x"], buf["t"])], H)
+link([(buf["r"], buf["y"]), (nh3["x"], buf["y"]), (nh3["x"], nh3["b"])], H)
+link([(buf["l"], buf["y"]), (fc["r"], fc["y"])], H)
+link([(nh3["r"], nh3["y"]), (tank["l"], tank["y"])], A)
+link([(tank["x"], tank["b"]), (berth["x"], berth["t"])], A)
+link([(berth["x"], berth["b"]), (berth["x"], .05)], A)
 ax.text(12.85, .62, "system boundary", ha="right", fontsize=7, color=MUTED)
 for k, (n, c) in enumerate((("electricity", E), ("hydrogen", H), ("ammonia", A))):
-    ax.plot([8.6 + k * 1.95, 8.95 + k * 1.95], [5.2, 5.2], color=c, lw=2); ax.text(9.05 + k * 1.95, 5.2, n, va="center", fontsize=7.5, color=INK)
+    ax.plot([8.6 + k * 1.95, 8.95 + k * 1.95], [5.2, 5.2], color=c, lw=LW, solid_capstyle="butt"); ax.text(9.05 + k * 1.95, 5.2, n, va="center", fontsize=7.5, color=INK)
 fig.savefig(OUT / "fig_flowsheet.png", dpi=250, bbox_inches="tight")

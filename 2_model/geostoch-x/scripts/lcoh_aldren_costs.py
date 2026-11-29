@@ -14,8 +14,8 @@ crf = lambda r, n: r * (1 + r) ** n / ((1 + r) ** n - 1)
 out = []
 for s in ("84cf157", "84df613", "84cf149", "84df6b1"):
     acc = []
-    for seed in (1, 101, 201):
-        d = json.loads((ROOT / f"results/sites/GX_{s}ffffffff_STOCH3x3_rnd2w_seed{seed}/report.json").read_text(encoding="utf-8"))
+    for wy, seed in [(w, x) for w in ("", "_wy2022", "_wy2021") for x in (1, 101, 201)]:
+        d = json.loads((ROOT / f"results/sites/GX_{s}ffffffff_STOCH3x3{wy}_rnd2w_seed{seed}/report.json").read_text(encoding="utf-8"))
         c, h = d["cost_breakdown_eur_per_year"], d["annual_h2eq_kg"]
         W, E = d["wind_mw"] * 1000, d["electrolyser_mw"] * 1000
         fixed = sum(c.values()) - c["wind"] - c["electrolyser"] - c["stack_replacement"]
@@ -39,7 +39,7 @@ for s in ("84cf157", "84df613", "84cf149", "84df6b1"):
         s4 = fixed - c["h2_storage"] - c["nh3_synthesis"] + hs + c["nh3_synthesis"] * (om["nh3_synthesis"] + (1 - om["nh3_synthesis"]) * k) + w4 + e4 + st * ke
         s5 = s4 - c["nh3_synthesis"] * (om["nh3_synthesis"] + (1 - om["nh3_synthesis"]) * k) + ns
         acc.append([x / h for x in (base, s1, s2, s3, s4, s5)])
-    m = [sum(z) / 3 for z in zip(*acc)]
+    m = [sum(z) / len(z) for z in zip(*acc)]
     out.append(dict(zip(["site", "base", "wind_2050", "electrolyser_2050", "efficiency_070", "r121_30y", "train_cost"], [s] + [round(v, 2) for v in m])))
 with open(ROOT / "results/summary/lcoh_aldren_costs.csv", "w", newline="") as f:
     w = csv.DictWriter(f, out[0].keys()); w.writeheader(); w.writerows(out)
