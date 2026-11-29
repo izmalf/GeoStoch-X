@@ -1,6 +1,6 @@
 # GeoStoch-X
 
-Where in a country is cheapest to build a green ammonia export hub? GeoStoch-X takes candidate sites from
+Where in a country is it cheapest to build a green ammonia export hub? GeoStoch-X takes candidate sites from
 [Geo-X](https://github.com/ClimateCompatibleGrowth/Geo-X) and solves an hourly model of an ammonia export hub at each
 one, built on the multistage stochastic model [StochasticModel](https://github.com/cja119/stochasticmodel).
 
@@ -41,7 +41,7 @@ Output: `2_model/geostoch-x/results/summary/final`. The versions used in the rep
 
 | In the report | File |
 |---|---|
-| Figure 1, concept (drawn by hand, no script) | `fig_concept.png` |
+| Figure 1, concept | `fig_concept.png` |
 | Figure 2, flowsheet | `fig_flowsheet.png` |
 | Figure 3, weather tree | `fig_tree.png` |
 | Figure 4, map | `fig_map.png`, `sites.csv` |
@@ -61,7 +61,7 @@ Output: `2_model/geostoch-x/results/summary/final`. The versions used in the rep
 
 - Geo-X: Sanchez-Lopez et al. (2026), SoftwareX 34, 102712. GeoH2: Halloran et al. (2024), MethodsX 12, 102660.
 - StochasticModel, its tree and its use of the Dinkelbach algorithm: Aldren, Shah and Hawkes (2025), Syst. Control Trans. 4, 863-868.
-- Plant equations: Aldren, Shah and Hawkes (2025), Cell Rep. Sustain. 2, 100342.
+- Plant equations: Aldren, Shah, and Hawkes (2025), Cell Rep. Sustain. 2, 100342.
 - Dinkelbach (1967), Manage. Sci. 13, 492-498.
 
 Sources of every parameter: [references.md](2_model/geostoch-x/docs/references.md).
