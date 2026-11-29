@@ -1,6 +1,6 @@
 # GeoStoch-X
 
-Where in Chile is green ammonia cheapest to load onto a ship? GeoStoch-X takes candidate sites from
+Where in a country is cheapest to build a green ammonia export hub? GeoStoch-X takes candidate sites from
 [Geo-X](https://github.com/ClimateCompatibleGrowth/Geo-X) and solves an hourly model of an ammonia export hub at each
 one, built on the multistage stochastic model [StochasticModel](https://github.com/cja119/stochasticmodel).
 
@@ -13,10 +13,7 @@ Results: 439 hexagons, each solved on nine weather samples (seeds 1, 101 and 201
 |---|---|---|
 | 1. Preprocessing: hexagons, land limits, weather | [1_preprocessing](1_preprocessing/README.md) | rebuild the sites, or use another country or year |
 | 2. Model: solve a site | [2_model](2_model/README.md) | solve sites again |
-| 3. Post-processing: tables and figures | this page | rebuild the report's tables and figures |
-
-You can start at any step: the outputs of the step before are included (weather for two sites only, because the full
-set is about 700 MB).
+| 3. Post-processing: tables and figures | this page | rebuild the tables and figures |
 
 ## Install
 

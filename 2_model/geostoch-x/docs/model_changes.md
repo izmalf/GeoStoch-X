@@ -36,7 +36,7 @@ weather sampling, leaf counts and shifted grids for 4 trees x 6 seeds (1, 2, 3, 
 | H2 storage balance and start/end link | Replaced by a balance with a free recurring starting level |
 | NH3 storage and shipping equations | Replaced by the NH3 tank, ship-call windows, cargo per berth and an integer number of berths |
 | Fixed number of NH3 trains | Replaced by an integer design variable |
-| NH3 ramp-up and ramp-down rules | Replaced so that trains can stop and restart (see below) |
+| NH3 ramp-up and ramp-down rules | Replaced: every built train runs in every hour and the limit on rises scales with the number of trains; an option (`allow_shutdown: true`, off in all runs) lets trains stop and restart (see below) |
 | Fuel cell | Kept (native equations), costed in annual EUR; can be switched off in the config |
 | Grid import, PEM and SOFC electrolysers, LH2 | Switched off |
 

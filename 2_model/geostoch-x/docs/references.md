@@ -5,12 +5,10 @@ still uses, with its source. Status:
 
 - **cited**: a source states the value
 - **supported**: sources give a range that includes the value
-- **inherited**: taken from Geo-X or StochasticModel, which give no source (or one I could not verify)
-- **assumption**: a modelling choice; say so in the report
+- **inherited**: taken from Geo-X or StochasticModel
+- **assumption**: a modelling choice
 
 All items marked *check* earlier were checked on 17 Nov 2026 (see the notes at each entry).
-Two remain open: the study behind the BNamericas article [26], and the Siemens figure is
-from a press-release reprint [30].
 
 ## 1. Parameter table
 
@@ -89,7 +87,7 @@ from a press-release reprint [30].
 | Electrolyser variable O&M | not included apart from stack replacement (per MWh) and water (per kg H2) | variable O&M not explicitly quantified; stack replacement excluded from the fixed O&M %; electricity and water not in OPEX [49, p. 50, 63] | consistent |
 | Terminal O&M | 3%/yr | assumption (matches electrolyser O&M share) | assumption |
 | Cargo per ship | 50,000 t | large ammonia cargoes 40–60 kt [27]; MOL VLAC about 58 kt [28]; ~85% of the IEA ~60,000 DWT berth design ship [17] | supported |
-| Call interval | 1 per week (168 h) | assumption (matches tree stage) | assumption |
+| Call interval | 1 per week (168 h) | assumption | assumption |
 | Loading window | 24 h | assumption | assumption |
 | Max berths | 3 | assumption | assumption |
 | Loading loss | 0.5% | assumption | assumption |
