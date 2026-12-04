@@ -14,7 +14,7 @@ GeoStoch-X was applied to 439 candidate H3 hexagons across Chile, with nine weat
 Of the 439 candidate sites, 405 obtained solutions across all nine weather samples and were ranked by their mean levelised cost of hydrogen (LCOH).
 
 | Metric | Result |
-|---|:---|
+|---|---|
 | Candidate sites | 439 |
 | Ranked sites | 405 |
 | Weather samples per site | 9 |
